@@ -22,6 +22,8 @@ def replace_tree(source, dest):
     shutil.copytree(src / source, dest)
 
 def install_kl(folder):
+    if (src / "klambda/backend.kl").exists() and (folder / "backend.kl").exists():
+        raise SystemExit("review collision with the local backend.kl")
     for old in folder.glob("*.kl"):
         if old.name != "backend.kl":
             old.unlink()
@@ -54,10 +56,3 @@ if len(prior) != 1:
     raise SystemExit("review previous suite count")
 edit(script, f'totals.get("passed") == {prior[0]}', f'totals.get("passed") == {expected}')
 edit(script, f"expected={prior[0]}", f"expected={expected}")
-
-# This port replaces its single bundled kernel. Review the next candidate
-# against the release that will be in this checkout after the PR merges.
-profile = Path("bifrost-upgrade.json")
-settings = json.loads(profile.read_text())
-settings.update(baseline=v, digest=sha)
-profile.write_text(json.dumps(settings, indent=2) + "\n")
