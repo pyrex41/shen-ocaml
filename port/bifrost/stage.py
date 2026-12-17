@@ -31,12 +31,33 @@ def install_kl(folder):
         f"ShenOSKernel {v} from Shen-Language/shen-sources tag shen-{v}.\n"
         f"Archive SHA-256 `{sha}`. Local backend.kl, if present, is a port fixture.\n")
 
+import json
+import re
+old = json.loads(Path("bifrost-upgrade.json").read_text())["baseline"]
 root = Path("shen-ocaml")
 install_kl(root / "kernel")
-replace_tree("tests", root / "test/shen")
+# The OCaml test tree also contains port-specific fixtures.
+suite = root / "test/shen"
+fixtures = {name: (suite / name).read_bytes() for name in ["tiny.shen", "two.txt"]}
+replace_tree("tests", suite)
+for name, data in fixtures.items():
+    if (suite / name).exists():
+        raise SystemExit(f"review release collision with fixture {name}")
+    (suite / name).write_bytes(data)
+edit(root / "test/test_native_kernel.ml", f'(Str "{old}")', f'(Str "{v}")')
 expected = int(os.environ["SHEN_BARE_COUNT"])
 if expected <= 0:
     raise SystemExit("invalid bare suite count")
 script = root / "scripts/check_kernel_suite.py"
-edit(script, 'totals.get("passed") == 154', f'totals.get("passed") == {expected}')
-edit(script, "expected=154", f"expected={expected}")
+prior = re.findall(r'expected=(\d+),', script.read_text())
+if len(prior) != 1:
+    raise SystemExit("review previous suite count")
+edit(script, f'totals.get("passed") == {prior[0]}', f'totals.get("passed") == {expected}')
+edit(script, f"expected={prior[0]}", f"expected={expected}")
+
+# This port replaces its single bundled kernel. Review the next candidate
+# against the release that will be in this checkout after the PR merges.
+profile = Path("bifrost-upgrade.json")
+settings = json.loads(profile.read_text())
+settings.update(baseline=v, digest=sha)
+profile.write_text(json.dumps(settings, indent=2) + "\n")

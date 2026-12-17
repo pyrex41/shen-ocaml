@@ -23,6 +23,8 @@
   "paths": [
     "shen-ocaml/kernel",
     "shen-ocaml/test/shen",
-    "shen-ocaml/scripts/check_kernel_suite.py"
+    "shen-ocaml/scripts/check_kernel_suite.py",
+    "shen-ocaml/test/test_native_kernel.ml",
+    "bifrost-upgrade.json"
   ]
 }
