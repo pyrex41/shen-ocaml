@@ -1,0 +1,28 @@
+{
+  "baseline": "43.1",
+  "digest": "900eedef44f440af78f9395ed06e689ce1604546fc309f5bc7c8bc84cc651920",
+  "stage": [
+    "python3",
+    "-B",
+    "port/bifrost/stage.py"
+  ],
+  "build": [
+    "sh",
+    "-ec",
+    "cd shen-ocaml && nix develop --command dune build --profile release bin/main.exe"
+  ],
+  "certify": [
+    "sh",
+    "-ec",
+    "cd shen-ocaml && python3 scripts/check_kernel_suite.py --backend native --timeout 600"
+  ],
+  "probe": [
+    "shen-ocaml/_build/default/bin/main.exe",
+    "script"
+  ],
+  "paths": [
+    "shen-ocaml/kernel",
+    "shen-ocaml/test/shen",
+    "shen-ocaml/scripts/check_kernel_suite.py"
+  ]
+}
