@@ -178,3 +178,21 @@ To enforce both checks automatically, add `--runner ./shen --runner-arg script`
 before the final dot in the check command for a launcher using `shen script FILE`.
 Adjust the executable and arguments to match your launcher.
 Composition alone does not switch the bundled kernel or certify the port.
+
+## Bifrost upgrade adapter
+
+Use a clean committed checkout and a Bifrost CLI with `kernel upgrade`.
+The [adapter](../bifrost-upgrade.json) runs in a separate clone.
+Supply SHEN_BARE_COUNT and Nix. The candidate replaces the single vendored kernel and suite in the clone, retaining local test fixtures. Dune regenerates the native kernel for the CLI and native suite runner.
+
+Set VERSION and SHA256 from the trusted upstream release. Commit values are
+full upstream Git IDs. Suite counts are reviewed totals for the selected
+release. SHEN_SUITE_COUNTS is a quoted pair of kernel and extension counts.
+
+```sh
+bifrost kernel upgrade "$VERSION" --sha256 "$SHA256" --execute \
+  --out "$(mktemp -d)/candidate" .
+```
+
+Inspect the staged diff under the reported clone path. Only add `--pr`
+when the local Git and gh accounts should publish the passing change.
